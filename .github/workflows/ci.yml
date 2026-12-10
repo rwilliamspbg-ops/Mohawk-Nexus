@@ -24,7 +24,7 @@ jobs:
       - name: Install test dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install requests prometheus_client pyyaml pyinstrument
+          pip install requests prometheus_client pyyaml pyinstrument jsonschema
 
       - name: Run Python unit tests
         run: python -m unittest discover -s tests -p 'test_*.py' -v
@@ -59,7 +59,7 @@ jobs:
         with:
           go-version-file: 'Sovereign-Mohawk-Proto/go.mod'
 
-      # make verify now runs verify-rust, which needs this component present.
+      # verify-full needs SMIP-MWP-Rust, which this job checks out above.
       - name: Checkout SMIP-MWP-Rust
         uses: actions/checkout@v7
         with:
@@ -71,8 +71,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y python3 python3-venv python3-pip
 
-      - name: Run workspace verify
-        run: make verify
+      - name: Run full workspace verify
+        run: make verify-full
 
       - name: Upload benchmark artifacts
         if: always()
@@ -83,6 +83,44 @@ jobs:
             SMIP-MWP/benchmarks/**
             SMIP-MWP/benchmarks/ci-short-stress/**
           retention-days: 7
+
+  quality:
+    name: quality
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Checkout SMIP-MWP
+        uses: actions/checkout@v7
+        with:
+          repository: rwilliamspbg-ops/SMIP-MWP
+          path: SMIP-MWP
+
+      - name: Checkout Sovereign-Mohawk-Proto
+        uses: actions/checkout@v7
+        with:
+          repository: rwilliamspbg-ops/Sovereign-Mohawk-Proto
+          path: Sovereign-Mohawk-Proto
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version: '1.27.3'
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install dev dependencies
+        run: python -m pip install -r requirements-dev.txt
+
+      - name: Run lint
+        run: make lint
 
   sdk-python-conformance:
     name: sdk-python-conformance
