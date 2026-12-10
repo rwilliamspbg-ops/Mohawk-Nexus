@@ -177,8 +177,12 @@ def load_client_from_env() -> FLClient:
     get_timeout = env_float("FL_CLIENT_GET_TIMEOUT_SECONDS", float(cfg.get("get_timeout", 5.0)))
     post_timeout = env_float("FL_CLIENT_POST_TIMEOUT_SECONDS", float(cfg.get("post_timeout", 5.0)))
     retries = env_int("FL_CLIENT_MAX_RETRIES", int(cfg.get("max_retries", 3)))
-    backoff_base = env_float("FL_CLIENT_BASE_BACKOFF_SECONDS", float(cfg.get("base_backoff_seconds", 0.5)))
-    backoff_max = env_float("FL_CLIENT_MAX_BACKOFF_SECONDS", float(cfg.get("max_backoff_seconds", 5.0)))
+    backoff_base = env_float(
+        "FL_CLIENT_BASE_BACKOFF_SECONDS", float(cfg.get("base_backoff_seconds", 0.5))
+    )
+    backoff_max = env_float(
+        "FL_CLIENT_MAX_BACKOFF_SECONDS", float(cfg.get("max_backoff_seconds", 5.0))
+    )
 
     if env_bool("FL_CLIENT_VERBOSE", True):
         print(
@@ -203,10 +207,12 @@ def load_client_from_env() -> FLClient:
         auth_token=auth_token,
     )
 
+
 def main():
     client = load_client_from_env()
     interval = env_float("FL_CLIENT_POLL_INTERVAL_SECONDS", 5.0)
     client.run_forever(interval_seconds=interval)
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     main()

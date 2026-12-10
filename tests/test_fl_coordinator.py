@@ -73,9 +73,7 @@ class FLCoordinatorConfigAndHandlerTests(unittest.TestCase):
     def setUp(self):
         self.temp_dir = tempfile.mkdtemp()
         self.temp_state_dir = Path(self.temp_dir) / "run_data"
-        self.temp_state_dir.mkdir(
-            parents=True, exist_ok=True
-        )  # Ensure state directory exists!
+        self.temp_state_dir.mkdir(parents=True, exist_ok=True)  # Ensure state directory exists!
         self.temp_state_file = self.temp_state_dir / "rounds.json"
 
         # Patch the global state file location inside fl.coordinator
@@ -126,9 +124,7 @@ class FLCoordinatorConfigAndHandlerTests(unittest.TestCase):
             },
             clear=True,
         ):
-            with patch(
-                "fl.coordinator._read_config_file", return_value=file_cfg
-            ) as mock_read:
+            with patch("fl.coordinator._read_config_file", return_value=file_cfg) as mock_read:
                 cfg = _load_config()
                 mock_read.assert_called_with("dummy.json")
                 # Environment variables override file config
@@ -226,9 +222,7 @@ class FLCoordinatorConfigAndHandlerTests(unittest.TestCase):
         handler = self._create_handler("/debug/profile?duration=1", "GET")
         handler.do_GET()
         self.assertEqual(handler.response_code, 200)
-        self.assertEqual(
-            handler.response_headers["content-type"], "text/html; charset=utf-8"
-        )
+        self.assertEqual(handler.response_headers["content-type"], "text/html; charset=utf-8")
         html_output = handler.wfile.getvalue().decode()
         self.assertEqual(html_output, "<html>Dummy Profile</html>")
 

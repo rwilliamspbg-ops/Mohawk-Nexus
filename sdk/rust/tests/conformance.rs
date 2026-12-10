@@ -11,7 +11,10 @@ fn conformance_cases() {
         .expect("cases array");
 
     for case in cases {
-        let name = case.get("name").and_then(|n| n.as_str()).unwrap_or("unnamed");
+        let name = case
+            .get("name")
+            .and_then(|n| n.as_str())
+            .unwrap_or("unnamed");
         let kind = case.get("kind").and_then(|k| k.as_str()).expect("kind");
 
         match kind {
@@ -30,8 +33,14 @@ fn conformance_cases() {
                 assert_eq!(got, expected, "{name}");
             }
             "fl_apply_update" => {
-                let state_obj = case.get("input").and_then(|i| i.get("state")).expect("state");
-                let round = state_obj.get("round").and_then(|r| r.as_i64()).expect("round");
+                let state_obj = case
+                    .get("input")
+                    .and_then(|i| i.get("state"))
+                    .expect("state");
+                let round = state_obj
+                    .get("round")
+                    .and_then(|r| r.as_i64())
+                    .expect("round");
                 let updates = state_obj
                     .get("updates")
                     .and_then(|u| u.as_array())
@@ -55,11 +64,18 @@ fn conformance_cases() {
                 );
 
                 let expected = case.get("expected").expect("expected");
-                let expected_round = expected.get("round").and_then(|r| r.as_i64()).expect("round");
+                let expected_round = expected
+                    .get("round")
+                    .and_then(|r| r.as_i64())
+                    .expect("round");
                 assert_eq!(got.round, expected_round, "{name} round");
 
                 if let Some(global) = expected.get("global") {
-                    assert_eq!(got.global, Some(global.as_f64().expect("global")), "{name} global");
+                    assert_eq!(
+                        got.global,
+                        Some(global.as_f64().expect("global")),
+                        "{name} global"
+                    );
                 }
 
                 let expected_updates = expected
@@ -80,12 +96,15 @@ fn conformance_cases() {
 
 #[test]
 fn bridge_contract_metadata() {
-    let raw = std::fs::read_to_string("../../bridge/bridge_contract.version.json").expect("read version");
+    let raw =
+        std::fs::read_to_string("../../bridge/bridge_contract.version.json").expect("read version");
     let v: Value = serde_json::from_str(&raw).expect("parse version");
 
     assert_eq!(
         mohawk_sdk_rs::bridge_contract::BRIDGE_CONTRACT_NAME,
-        v.get("contract").and_then(|x| x.as_str()).expect("contract")
+        v.get("contract")
+            .and_then(|x| x.as_str())
+            .expect("contract")
     );
     assert_eq!(
         mohawk_sdk_rs::bridge_contract::BRIDGE_CONTRACT_SCHEMA_VERSION,

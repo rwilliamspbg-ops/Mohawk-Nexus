@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+import subprocess
+import sys
 from pathlib import Path
 
 
@@ -30,6 +32,17 @@ def write_file(path: Path, content: str) -> None:
     path.write_text(content, encoding="utf-8")
 
 
+def format_file(command: list[str], path: Path) -> None:
+    """Run a formatter if available so generated files stay canonical."""
+    try:
+        subprocess.run(command + [str(path)], check=True)
+    except FileNotFoundError:
+        print(
+            f"WARNING: {command[0]} not found; skipping formatting for {path}",
+            file=sys.stderr,
+        )
+
+
 def main() -> None:
     version = load_version()
     schema_hash = sha256_hex(SCHEMA_PATH)
@@ -42,10 +55,12 @@ def main() -> None:
             f"\tBridgeContractName = \"{version['contract']}\"\n"
             f"\tBridgeContractSchemaVersion = \"{version['schema_version']}\"\n"
             f"\tBridgeContractManifestVersion = \"{version['manifest_version']}\"\n"
-            f"\tBridgeContractSchemaSHA256 = \"{schema_hash}\"\n"
+            f'\tBridgeContractSchemaSHA256 = "{schema_hash}"\n'
             ")\n"
         ),
     )
+
+    format_file(["gofmt", "-w"], ROOT / "sdk/go/mohawksdk/bridge_contract.go")
 
     write_file(
         ROOT / "sdk/rust/src/bridge_contract.rs",
@@ -53,9 +68,11 @@ def main() -> None:
             f"pub const BRIDGE_CONTRACT_NAME: &str = \"{version['contract']}\";\n"
             f"pub const BRIDGE_CONTRACT_SCHEMA_VERSION: &str = \"{version['schema_version']}\";\n"
             f"pub const BRIDGE_CONTRACT_MANIFEST_VERSION: &str = \"{version['manifest_version']}\";\n"
-            f"pub const BRIDGE_CONTRACT_SCHEMA_SHA256: &str = \"{schema_hash}\";\n"
+            f'pub const BRIDGE_CONTRACT_SCHEMA_SHA256: &str = "{schema_hash}";\n'
         ),
     )
+
+    format_file(["rustfmt", "--edition", "2021"], ROOT / "sdk/rust/src/bridge_contract.rs")
 
     write_file(
         ROOT / "sdk/python/mohawk_sdk/bridge_contract.py",
@@ -63,7 +80,7 @@ def main() -> None:
             f"BRIDGE_CONTRACT_NAME = \"{version['contract']}\"\n"
             f"BRIDGE_CONTRACT_SCHEMA_VERSION = \"{version['schema_version']}\"\n"
             f"BRIDGE_CONTRACT_MANIFEST_VERSION = \"{version['manifest_version']}\"\n"
-            f"BRIDGE_CONTRACT_SCHEMA_SHA256 = \"{schema_hash}\"\n"
+            f'BRIDGE_CONTRACT_SCHEMA_SHA256 = "{schema_hash}"\n'
         ),
     )
 
@@ -73,7 +90,7 @@ def main() -> None:
             f"const BRIDGE_CONTRACT_NAME = \"{version['contract']}\";\n"
             f"const BRIDGE_CONTRACT_SCHEMA_VERSION = \"{version['schema_version']}\";\n"
             f"const BRIDGE_CONTRACT_MANIFEST_VERSION = \"{version['manifest_version']}\";\n"
-            f"const BRIDGE_CONTRACT_SCHEMA_SHA256 = \"{schema_hash}\";\n\n"
+            f'const BRIDGE_CONTRACT_SCHEMA_SHA256 = "{schema_hash}";\n\n'
             "module.exports = {\n"
             "  BRIDGE_CONTRACT_NAME,\n"
             "  BRIDGE_CONTRACT_SCHEMA_VERSION,\n"
