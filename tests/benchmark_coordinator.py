@@ -5,6 +5,7 @@ import json
 import os
 import shutil
 
+
 def run_benchmark():
     run_data_dir = "run_data_bench"
     if os.path.exists(run_data_dir):
@@ -18,10 +19,7 @@ def run_benchmark():
     env["FL_STATE_DIR"] = run_data_dir
 
     proc = subprocess.Popen(
-        ["python3", "fl/coordinator.py"],
-        env=env,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE
+        ["python3", "fl/coordinator.py"], env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE
     )
 
     # Wait for coordinator to start
@@ -36,10 +34,7 @@ def run_benchmark():
     for i in range(num_requests):
         payload = json.dumps({"value": 0.1 * i}).encode("utf-8")
         req = urllib.request.Request(
-            url,
-            data=payload,
-            method="POST",
-            headers={"Content-Type": "application/json"}
+            url, data=payload, method="POST", headers={"Content-Type": "application/json"}
         )
 
         start = time.perf_counter()
@@ -65,6 +60,7 @@ def run_benchmark():
     avg_latency = total_time / len(latencies)
     print(f"Total time for {len(latencies)} requests: {total_time:.4f} seconds")
     print(f"Average latency: {avg_latency * 1000:.2f} ms")
+
 
 if __name__ == "__main__":
     run_benchmark()

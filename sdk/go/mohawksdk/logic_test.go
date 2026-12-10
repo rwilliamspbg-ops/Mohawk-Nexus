@@ -95,12 +95,12 @@ func FuzzFlApplyUpdate(f *testing.F) {
 		if numUpdates < 0 || numUpdates > 1000 {
 			return
 		}
-		
+
 		updates := make([]float64, numUpdates)
 		for i := range updates {
 			updates[i] = float64(i) * 0.1
 		}
-		
+
 		state := FLState{Round: round, Updates: updates}
 		result := FlApplyUpdate(state, value)
 
@@ -131,7 +131,7 @@ func FuzzSwipScale(f *testing.F) {
 		if value < -1e9 || value > 1e9 {
 			return
 		}
-		
+
 		result := SwipScale(value)
 
 		expectedScale := value * 1.5

@@ -1,0 +1,14 @@
+[submodule "SMIP-MWP"]
+	path = SMIP-MWP
+	url = https://github.com/rwilliamspbg-ops/SMIP-MWP.git
+	branch = main
+
+[submodule "SMIP-MWP-Rust"]
+	path = SMIP-MWP-Rust
+	url = https://github.com/rwilliamspbg-ops/SMIP-MWP-Rust.git
+	branch = main
+
+[submodule "Sovereign-Mohawk-Proto"]
+	path = Sovereign-Mohawk-Proto
+	url = https://github.com/rwilliamspbg-ops/Sovereign-Mohawk-Proto.git
+	branch = main

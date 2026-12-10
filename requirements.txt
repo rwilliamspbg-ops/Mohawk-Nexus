@@ -1,0 +1,5 @@
+prometheus_client>=0.20
+pyyaml>=6
+requests>=2.31
+pyinstrument>=4.10
+jsonschema>=4.20

@@ -38,10 +38,11 @@ The workspace tracks each component as a **gitlink** (a `160000` index entry)
 rather than as a vendored snapshot, so the component sources live in their own
 repositories and this repo records which commit of each it was verified against.
 
-There is deliberately **no `.gitmodules`**: CI does not run
-`git submodule update --init`. Every job that needs component sources checks
-them out explicitly with `actions/checkout` at upstream `main`, which is why the
-recorded SHAs are a provenance record rather than something the build consumes.
+A `.gitmodules` file is provided for local submodule workflows
+(`make bootstrap` or `git submodule update --init --recursive`). CI does not
+rely on it: every job that needs component sources checks them out explicitly
+with `actions/checkout` at upstream `main`. The recorded SHAs are therefore a
+provenance record of what was verified locally, not the inputs consumed by CI.
 Keep them current anyway — a stale or unresolvable pin is misleading about what
 was actually tested.
 
@@ -56,8 +57,6 @@ git add SMIP-MWP SMIP-MWP-Rust Sovereign-Mohawk-Proto
 
 Then confirm each pinned commit is reachable in its upstream repository before
 committing; a pin that no longer resolves tells a future reader nothing.
-
-When updating component references, include:
 
 When updating component references, include:
 

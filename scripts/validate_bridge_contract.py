@@ -3,7 +3,18 @@ from __future__ import annotations
 
 import hashlib
 import json
+import sys
 from pathlib import Path
+
+try:
+    import jsonschema
+except ImportError:
+    print(
+        "ERROR: jsonschema is required.\n"
+        "Install test dependencies with: python3 -m pip install -r requirements.txt",
+        file=sys.stderr,
+    )
+    raise SystemExit(2)
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -20,6 +31,11 @@ def main() -> None:
     schema_path = BRIDGE_DIR / "bridge_contract.schema.json"
     example_path = BRIDGE_DIR / "examples" / "control_request.example.json"
     version_path = BRIDGE_DIR / "bridge_contract.version.json"
+
+    for path in (manifest_path, schema_path, example_path, version_path):
+        if not path.exists():
+            print(f"ERROR: missing bridge file: {path}", file=sys.stderr)
+            raise SystemExit(2)
 
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     schema = json.loads(schema_path.read_text(encoding="utf-8"))
@@ -39,6 +55,21 @@ def main() -> None:
     assert "contract_version" in schema["required"]
     assert schema["properties"]["contract_version"]["const"] == version["schema_version"]
     assert example["contract_version"] == version["schema_version"]
+
+    try:
+        jsonschema.validate(instance=example, schema=schema)
+    except jsonschema.ValidationError as exc:
+        print(
+            f"ERROR: example does not conform to bridge_contract.schema.json: {exc.message}",
+            file=sys.stderr,
+        )
+        raise SystemExit(2)
+
+    print(
+        "Bridge contract valid: "
+        f"{len(example)} top-level keys, schema {version['schema_version']}, "
+        f"contract {version['contract']}."
+    )
 
 
 if __name__ == "__main__":

@@ -31,22 +31,33 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Resolve submodule pins
+        id: pins
+        run: |
+          echo "mwp=$(git ls-tree HEAD SMIP-MWP | awk '{print $3}')" >> "$GITHUB_OUTPUT"
+          echo "rust=$(git ls-tree HEAD SMIP-MWP-Rust | awk '{print $3}')" >> "$GITHUB_OUTPUT"
+
       - name: Checkout SMIP-MWP
         uses: actions/checkout@v7
         with:
           repository: rwilliamspbg-ops/SMIP-MWP
           path: SMIP-MWP
+          ref: ${{ steps.pins.outputs.mwp }}
 
       - name: Checkout SMIP-MWP-Rust
         uses: actions/checkout@v7
         with:
           repository: rwilliamspbg-ops/SMIP-MWP-Rust
           path: SMIP-MWP-Rust
+          ref: ${{ steps.pins.outputs.rust }}
 
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
           python-version: '3.11'
+
+      - name: Install Python dependencies
+        run: python3 -m pip install -r requirements.txt
 
       - name: Install kind
         run: |
@@ -110,22 +121,33 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Resolve submodule pins
+        id: pins
+        run: |
+          echo "mwp=$(git ls-tree HEAD SMIP-MWP | awk '{print $3}')" >> "$GITHUB_OUTPUT"
+          echo "rust=$(git ls-tree HEAD SMIP-MWP-Rust | awk '{print $3}')" >> "$GITHUB_OUTPUT"
+
       - name: Checkout SMIP-MWP
         uses: actions/checkout@v7
         with:
           repository: rwilliamspbg-ops/SMIP-MWP
           path: SMIP-MWP
+          ref: ${{ steps.pins.outputs.mwp }}
 
       - name: Checkout SMIP-MWP-Rust
         uses: actions/checkout@v7
         with:
           repository: rwilliamspbg-ops/SMIP-MWP-Rust
           path: SMIP-MWP-Rust
+          ref: ${{ steps.pins.outputs.rust }}
 
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
           python-version: '3.11'
+
+      - name: Install Python dependencies
+        run: python3 -m pip install -r requirements.txt
 
       - name: Install kind
         run: |
